@@ -24,7 +24,7 @@
         .scene {
             width: 100vw;
             height: 100vh;
-            perspective: 1000px; /* This gives the 3D depth */
+            perspective: 1000px;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -33,17 +33,16 @@
         /* The 3D Background */
         .hero-bg {
             position: absolute;
-            /* Make it larger than the screen so edges don't show when tilting */
             top: -5%; 
             left: -5%;
             width: 110%;
             height: 110%;
-            background-image: url('image_2af371.jpg');
+            /* Updated to .jpeg */
+            background-image: url('image_2af371.jpeg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
             z-index: 1;
-            /* Smooth out the mouse movement */
             transition: transform 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             transform-style: preserve-3d;
         }
@@ -60,20 +59,19 @@
             z-index: 2;
         }
 
-        /* UI Elements Container - Stays static on top of the 3D background */
+        /* UI Elements Container */
         .ui-layer {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 10; /* Keeps text above the moving background */
+            z-index: 10;
             display: flex;
             flex-direction: column;
-            pointer-events: none; /* Let's mouse events pass through to the scene */
+            pointer-events: none;
         }
 
-        /* Re-enable pointer events for clickable things */
         header, .btn-explore {
             pointer-events: auto; 
         }
@@ -107,9 +105,11 @@
         .btn-connect:hover { background-color: rgba(255, 255, 255, 0.1); }
         .dot { width: 5px; height: 5px; background-color: #fca311; border-radius: 50%; display: inline-block; }
 
+        /* Added transition for the new foreground floating effect */
         .main-content {
             flex-grow: 1; display: flex; flex-direction: column;
             justify-content: center; padding: 0 5rem; max-width: 800px;
+            transition: transform 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
 
         .greeting { font-size: 2.2rem; font-weight: 400; margin-bottom: 0.5rem; color: rgba(255, 255, 255, 0.95); }
@@ -136,7 +136,6 @@
 <body>
 
     <div class="scene">
-        
         <div class="hero-bg" id="parallax-bg"></div>
 
         <div class="ui-layer">
@@ -154,45 +153,49 @@
                 </div>
             </header>
 
-            <main class="main-content">
+            <main class="main-content" id="parallax-content">
                 <p class="greeting">Hi, I'm</p>
                 <h1 class="title">UX<br>Designer</h1>
                 <p class="description">I design digital experiences<br>that are human, intuitive and<br>impactful.</p>
                 <a href="#" class="btn-explore">Explore My Work <span class="arrow">&rarr;</span></a>
             </main>
         </div>
-
     </div>
 
     <script>
         const scene = document.querySelector('.scene');
         const bg = document.getElementById('parallax-bg');
+        const content = document.getElementById('parallax-content');
 
-        // Listen for mouse movement across the whole scene
         scene.addEventListener('mousemove', (e) => {
-            // Get the width and height of the window
             const width = window.innerWidth;
             const height = window.innerHeight;
 
-            // Calculate mouse position relative to the center of the screen
-            // Dividing by 40 controls the intensity of the 3D tilt (higher number = subtle tilt)
+            // Background tilt (pushes away)
             const xAxis = (width / 2 - e.pageX) / 40; 
             const yAxis = (height / 2 - e.pageY) / 40; 
-
-            // Apply the 3D rotation to the background image
-            // We use negative values to make it feel like the image is pushing away from the mouse
             bg.style.transform = `rotateY(${xAxis}deg) rotateX(${-yAxis}deg)`;
+
+            // Foreground shift (pulls forward slightly)
+            // Dividing by a larger number makes the text movement subtle
+            const xShift = (width / 2 - e.pageX) / 80;
+            const yShift = (height / 2 - e.pageY) / 80;
+            content.style.transform = `translate(${xShift}px, ${yShift}px)`;
         });
 
-        // Reset the image when the mouse leaves the screen
         scene.addEventListener('mouseleave', () => {
+            // Reset both layers
             bg.style.transform = `rotateY(0deg) rotateX(0deg)`;
-            bg.style.transition = 'transform 0.5s ease-out'; // Slower, smooth reset
+            content.style.transform = `translate(0px, 0px)`;
+            
+            bg.style.transition = 'transform 0.5s ease-out';
+            content.style.transition = 'transform 0.5s ease-out';
         });
 
-        // Re-apply faster transition when mouse enters again so it responds quickly
         scene.addEventListener('mouseenter', () => {
+            // Restore snappy transitions
             bg.style.transition = 'transform 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            content.style.transition = 'transform 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
         });
     </script>
 </body>
