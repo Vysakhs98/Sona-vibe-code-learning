@@ -146,7 +146,6 @@
     .stat b { font-family: 'Syne', sans-serif; font-size: 48px; line-height: 1; margin-bottom: 8px; color: var(--text); }
     .stat span { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
-    /* Hero Buttons */
     .hero-actions { display: flex; gap: 16px; margin-top: 32px; flex-wrap: wrap; }
     .btn-primary, .btn-secondary {
         padding: 14px 28px;
@@ -203,7 +202,6 @@
         group: card-hover;
     }
     
-    /* Bento Sizing */
     .card:nth-child(1) { grid-column: span 8; }
     .card:nth-child(2) { grid-column: span 4; background: linear-gradient(145deg, var(--surface) 0%, #161811 100%); }
     .card:nth-child(3) { grid-column: span 5; }
@@ -225,6 +223,17 @@
     .card-bottom { position: relative; z-index: 2; }
     .card h3 { font-size: clamp(28px, 3vw, 42px); line-height: 1.1; margin-bottom: 16px; }
     .card p { color: var(--muted); font-size: 16px; max-width: 400px; }
+
+    /* New: View Project Link inside Cards */
+    .view-project-link {
+        margin-top: 24px;
+        display: inline-flex; align-items: center; gap: 8px;
+        font-family: 'Syne', sans-serif;
+        font-weight: 600; font-size: 14px;
+        color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em;
+        transition: var(--trans);
+    }
+    .view-project-link:hover { color: var(--text); transform: translateX(5px); }
 
     /* =========================================
        METRICS & FELT
@@ -288,6 +297,44 @@
     .footer-btm { display: flex; justify-content: space-between; margin-top: 60px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 24px; }
 
     /* =========================================
+       PAGE TRANSITIONS & PROJECT DETAIL
+    ========================================= */
+    .page-section { display: none; animation: fadeIn 0.4s ease-out forwards; }
+    .page-section.active { display: block; }
+    
+    @keyframes fadeIn { 
+        from { opacity: 0; transform: translateY(20px); } 
+        to { opacity: 1; transform: translateY(0); } 
+    }
+
+    .back-btn {
+        display: inline-flex; align-items: center; gap: 12px;
+        font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600;
+        color: var(--muted); margin-top: 120px; margin-bottom: 60px;
+        transition: var(--trans); text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .back-btn:hover { color: var(--accent); transform: translateX(-5px); }
+
+    .project-hero-img {
+        width: 100%; height: 60vh; background: var(--surface);
+        border-radius: var(--r-lg); border: 1px solid var(--border);
+        margin-bottom: 80px; display: flex; align-items: center; justify-content: center;
+        color: var(--muted); overflow: hidden;
+    }
+    .project-hero-img img { width: 100%; height: 100%; object-fit: cover; }
+    
+    .project-grid { display: grid; grid-template-columns: 1fr 2.5fr; gap: 80px; margin-bottom: 100px; }
+    .project-grid h3 { font-size: 24px; margin-bottom: 16px; color: var(--text); }
+    .project-grid p { color: var(--muted); margin-bottom: 24px; font-size: 18px; line-height: 1.7; }
+    
+    .project-gallery { display: flex; flex-direction: column; gap: 40px; margin-bottom: 120px; }
+    .project-gallery .img-box {
+        width: 100%; height: 70vh; background: var(--surface);
+        border-radius: var(--r-lg); border: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: center; color: var(--muted);
+    }
+
+    /* =========================================
        ANIMATIONS & RESPONSIVE
     ========================================= */
     .reveal { opacity: 0; transform: translateY(60px) rotateX(-10deg); transform-origin: bottom center; transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -306,10 +353,13 @@
         .metrics { padding: 40px 24px; }
         .facts { grid-template-columns: 1fr; }
         .hero { padding-top: 140px; }
-        
-        /* Ensure buttons span nicely on mobile */
         .hero-actions { flex-direction: column; }
         .hero-actions a { text-align: center; }
+        
+        /* Mobile overrides for project page */
+        .project-grid { grid-template-columns: 1fr; gap: 40px; }
+        .project-hero-img { height: 40vh; }
+        .project-gallery .img-box { height: 40vh; }
     }
 </style>
 </head>
@@ -326,234 +376,339 @@
     <!-- Navigation -->
     <nav class="nav">
         <div class="wrap navin">
-            <a class="logo magnetic" href="#">VS<span>.</span></a>
+            <!-- Updated Logo Text -->
+            <a class="logo magnetic" href="#" onclick="navigateHome(event)">Vysakh S<span>.</span></a>
             <div class="links">
-                <a href="#work" class="magnetic">Work</a>
-                <a href="#felt" class="magnetic">Felt</a>
-                <a href="#experience" class="magnetic">Experience</a>
-                <a href="#contact" class="magnetic">Contact</a>
+                <a href="#work" class="magnetic" onclick="navigateHome(event)">Work</a>
+                <a href="#felt" class="magnetic" onclick="navigateHome(event)">Felt</a>
+                <a href="#experience" class="magnetic" onclick="navigateHome(event)">Experience</a>
+                <a href="#contact" class="magnetic" onclick="navigateHome(event)">Contact</a>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <header class="hero wrap">
-        <div class="reveal">
-            <div class="eyebrow">UI/UX & Product Designer</div>
-            <h1>Designing clarity<br><span>into complexity.</span></h1>
-        </div>
-        <div class="herofoot reveal">
-            <div>
-                <p class="intro">I’m Vysakh S. I design digital products across SaaS, enterprise, and mobile platforms—combining deep research, interaction design, and visual storytelling to create scalable experiences.</p>
-                <div class="hero-actions">
-                    <a href="Vysakh_S_Portfolio_L.pdf" target="_blank" rel="noopener" class="btn-primary magnetic">View Portfolio PDF</a>
-                    <a href="Vysakh_S_Product_Designer_Resume_2026.pdf" download="Vysakh_S_Product_Designer_Resume_2026.pdf" class="btn-secondary magnetic">Download Resume</a>
-                </div>
+    <!-- ======================================================== -->
+    <!-- MAIN PORTFOLIO PAGE -->
+    <!-- ======================================================== -->
+    <main id="home-page" class="page-section active">
+        <!-- Hero Section -->
+        <header class="hero wrap">
+            <div class="reveal">
+                <div class="eyebrow">UI/UX & Product Designer</div>
+                <h1>Designing clarity<br><span>into complexity.</span></h1>
             </div>
-            <div class="stats">
-                <div class="stat"><b>3+</b><span>Years</span></div>
-                <div class="stat"><b>30+</b><span>Products</span></div>
-                <div class="stat"><b>400+</b><span>Screens</span></div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Work Section -->
-    <section id="work">
-        <div class="wrap">
-            <div class="head reveal">
-                <h2>Selected Work</h2>
-                <p>Enterprise learning, sports, iGaming, commerce, and independent product explorations across India and the UAE.</p>
-            </div>
-            <div class="grid">
-                <!-- Card 1 -->
-                <article class="card reveal" data-magnetic>
-                    <div class="card-top">
-                        <span class="tag">Enterprise SaaS · Gamification</span>
-                        <span class="num">01</span>
-                    </div>
-                    <div class="card-bottom">
-                        <h3>Making compliance training engaging.</h3>
-                        <p>Designed learner journeys, assessments, gamification mechanics, and reusable UI patterns for ComplioPro-X.</p>
-                    </div>
-                </article>
-                <!-- Card 2 -->
-                <article class="card reveal" data-magnetic style="transition-delay: 0.1s;">
-                    <div class="card-top">
-                        <span class="tag">Mobile · EdTech</span>
-                        <span class="num">02</span>
-                    </div>
-                    <div class="card-bottom">
-                        <h3>Sanskrit, made approachable.</h3>
-                        <p>Designed key learning journeys and gamified interfaces for Little Guru, an ICCR-backed application.</p>
-                    </div>
-                </article>
-                <!-- Card 3 -->
-                <article class="card reveal" data-magnetic>
-                    <div class="card-top">
-                        <span class="tag">Mobile · Tourism</span>
-                        <span class="num">03</span>
-                    </div>
-                    <div class="card-bottom">
-                        <h3>An island in your pocket.</h3>
-                        <p>Interactive maps and biodiversity discovery for the official tourism application of Moyenne Island, Seychelles.</p>
-                    </div>
-                </article>
-                <!-- Card 4 -->
-                <article class="card reveal" data-magnetic style="transition-delay: 0.1s;">
-                    <div class="card-top">
-                        <span class="tag">B2B · Enterprise</span>
-                        <span class="num">04</span>
-                    </div>
-                    <div class="card-bottom">
-                        <h3>Structuring complex B2B products.</h3>
-                        <p>Unified sportsbook, casino, and back-office offerings through scalable UI components for Gaming Godfather.</p>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- Metrics Section -->
-    <section>
-        <div class="wrap reveal">
-            <div class="metrics">
+            <div class="herofoot reveal">
                 <div>
-                    <div class="eyebrow">Measured Outcomes</div>
-                    <h3>Design connected to results.</h3>
-                    <p>Selected outcomes documented in the portfolio. Client-reported metrics remain explicitly identified as such to maintain integrity.</p>
-                </div>
-                <div class="facts">
-                    <div class="fact"><b>30%</b><span>Training completion (ComplioPro-X)</span></div>
-                    <div class="fact"><b>90%</b><span>User retention (ComplioPro-X)</span></div>
-                    <div class="fact"><b>60%</b><span>Sales enquiries (Gaming Godfather)</span></div>
-                    <div class="fact"><b>40%</b><span>Engagement (Playsta)</span></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Felt Section -->
-    <section id="felt">
-        <div class="wrap">
-            <div class="head reveal">
-                <h2>Felt.</h2>
-                <p>A self-initiated, in-progress exploration of emotional memory and reflection, created with neurodivergent experiences in mind.</p>
-            </div>
-            <div class="quote reveal">How might we help people capture meaningful conversations, process emotions and recognise patterns over time—without making reflection feel overwhelming?</div>
-            <div class="insights reveal">
-                <div class="insight">
-                    <h3>Conversations fade. Emotions remain.</h3>
-                    <p>People often remember how an interaction made them feel while forgetting the exact details of the exchange.</p>
-                </div>
-                <div class="insight">
-                    <h3>Unspoken thoughts need a place.</h3>
-                    <p>Participants described mentally revisiting things they wanted to say but never expressed in the moment.</p>
-                </div>
-                <div class="insight">
-                    <h3>Patterns are difficult to recognise.</h3>
-                    <p>Without structured reflection, recurring triggers, feelings, and relationship dynamics can remain invisible.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Marquee Skills -->
-    <div class="marquee-wrapper reveal">
-        <div class="marquee">
-            <div class="marquee-content">
-                <!-- Duplicated for infinite scroll -->
-                <div class="marquee-item">Product Design</div><div class="marquee-item">•</div>
-                <div class="marquee-item">UX Research</div><div class="marquee-item">•</div>
-                <div class="marquee-item">Information Architecture</div><div class="marquee-item">•</div>
-                <div class="marquee-item">Interaction Design</div><div class="marquee-item">•</div>
-                <div class="marquee-item">Prototyping</div><div class="marquee-item">•</div>
-                <div class="marquee-item">Design Systems</div><div class="marquee-item">•</div>
-                
-                <div class="marquee-item">Product Design</div><div class="marquee-item">•</div>
-                <div class="marquee-item">UX Research</div><div class="marquee-item">•</div>
-                <div class="marquee-item">Information Architecture</div><div class="marquee-item">•</div>
-                <div class="marquee-item">Interaction Design</div><div class="marquee-item">•</div>
-                <div class="marquee-item">Prototyping</div><div class="marquee-item">•</div>
-                <div class="marquee-item">Design Systems</div><div class="marquee-item">•</div>
-            </div>
-        </div>
-        <div class="marquee reverse">
-            <div class="marquee-content">
-                <div class="marquee-item">Figma</div><div class="marquee-item">✦</div>
-                <div class="marquee-item">Framer</div><div class="marquee-item">✦</div>
-                <div class="marquee-item">Web & Mobile UI</div><div class="marquee-item">✦</div>
-                <div class="marquee-item">Data Visualisation</div><div class="marquee-item">✦</div>
-                <div class="marquee-item">HTML/CSS</div><div class="marquee-item">✦</div>
-                
-                <div class="marquee-item">Figma</div><div class="marquee-item">✦</div>
-                <div class="marquee-item">Framer</div><div class="marquee-item">✦</div>
-                <div class="marquee-item">Web & Mobile UI</div><div class="marquee-item">✦</div>
-                <div class="marquee-item">Data Visualisation</div><div class="marquee-item">✦</div>
-                <div class="marquee-item">HTML/CSS</div><div class="marquee-item">✦</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Experience Section -->
-    <section id="experience">
-        <div class="wrap">
-            <div class="head reveal">
-                <h2>Experience</h2>
-                <p>Professional product work, international experience, and independent practice.</p>
-            </div>
-            <div>
-                <div class="role reveal">
-                    <span>May 2025 — Present</span>
-                    <div class="role-content">
-                        <h3>Independent Work</h3>
-                        <p>UI/UX & Visual Design</p>
-                        <small>Bengaluru · Products, identities, social media, print and marketing experiences.</small>
+                    <p class="intro">I’m Vysakh S. I design digital products across SaaS, enterprise, and mobile platforms—combining deep research, interaction design, and visual storytelling to create scalable experiences.</p>
+                    <div class="hero-actions">
+                        <a href="Vysakh_S_Portfolio_L.pdf" target="_blank" rel="noopener" class="btn-primary magnetic">View Portfolio PDF</a>
+                        <a href="Vysakh_S_Product_Designer_Resume_2026.pdf" download="Vysakh_S_Product_Designer_Resume_2026.pdf" class="btn-secondary magnetic">Download Resume</a>
                     </div>
                 </div>
-                <div class="role reveal">
-                    <span>Apr 2024 — Apr 2025</span>
-                    <div class="role-content">
-                        <h3>White Paper Alliance</h3>
-                        <p>UI/UX Designer</p>
-                        <small>Dubai · Enterprise SaaS, SportsTech, iGaming and e-commerce. 11+ products and 400+ screens.</small>
-                    </div>
+                <div class="stats">
+                    <div class="stat"><b>3+</b><span>Years</span></div>
+                    <div class="stat"><b>30+</b><span>Products</span></div>
+                    <div class="stat"><b>400+</b><span>Screens</span></div>
                 </div>
-                <div class="role reveal">
-                    <span>Dec 2021 — Sep 2023</span>
-                    <div class="role-content">
-                        <h3>GameApp Tech</h3>
-                        <p>UI/UX Designer</p>
-                        <small>Bengaluru · Enterprise SaaS, gamification and EdTech. 20+ products delivered.</small>
+            </div>
+        </header>
+
+        <!-- Work Section -->
+        <section id="work">
+            <div class="wrap">
+                <div class="head reveal">
+                    <h2>Selected Work</h2>
+                    <p>Enterprise learning, sports, iGaming, commerce, and independent product explorations across India and the UAE.</p>
+                </div>
+                <div class="grid">
+                    <!-- Card 1 -->
+                    <article class="card reveal" data-magnetic>
+                        <div class="card-top">
+                            <span class="tag">Enterprise SaaS · Gamification</span>
+                            <span class="num">01</span>
+                        </div>
+                        <div class="card-bottom">
+                            <h3>Making compliance training engaging.</h3>
+                            <p>Designed learner journeys, assessments, gamification mechanics, and reusable UI patterns for ComplioPro-X.</p>
+                            <!-- NEW View Project Button -->
+                            <a href="#" class="view-project-link magnetic" onclick="openProject(event, 'ComplioPro-X', 'Enterprise Compliance Platform')">View Project ↗</a>
+                        </div>
+                    </article>
+                    <!-- Card 2 -->
+                    <article class="card reveal" data-magnetic style="transition-delay: 0.1s;">
+                        <div class="card-top">
+                            <span class="tag">Mobile · EdTech</span>
+                            <span class="num">02</span>
+                        </div>
+                        <div class="card-bottom">
+                            <h3>Sanskrit, made approachable.</h3>
+                            <p>Designed key learning journeys and gamified interfaces for Little Guru, an ICCR-backed application.</p>
+                            <!-- NEW View Project Button -->
+                            <a href="#" class="view-project-link magnetic" onclick="openProject(event, 'Little Guru', 'ICCR-Backed Language App')">View Project ↗</a>
+                        </div>
+                    </article>
+                    <!-- Card 3 -->
+                    <article class="card reveal" data-magnetic>
+                        <div class="card-top">
+                            <span class="tag">Mobile · Tourism</span>
+                            <span class="num">03</span>
+                        </div>
+                        <div class="card-bottom">
+                            <h3>An island in your pocket.</h3>
+                            <p>Interactive maps and biodiversity discovery for the official tourism application of Moyenne Island, Seychelles.</p>
+                            <!-- NEW View Project Button -->
+                            <a href="#" class="view-project-link magnetic" onclick="openProject(event, 'Moyenne Island', 'Interactive Tourism Experience')">View Project ↗</a>
+                        </div>
+                    </article>
+                    <!-- Card 4 -->
+                    <article class="card reveal" data-magnetic style="transition-delay: 0.1s;">
+                        <div class="card-top">
+                            <span class="tag">B2B · Enterprise</span>
+                            <span class="num">04</span>
+                        </div>
+                        <div class="card-bottom">
+                            <h3>Structuring complex B2B products.</h3>
+                            <p>Unified sportsbook, casino, and back-office offerings through scalable UI components for Gaming Godfather.</p>
+                            <!-- NEW View Project Button -->
+                            <a href="#" class="view-project-link magnetic" onclick="openProject(event, 'Gaming Godfather', 'Enterprise B2B Solutions')">View Project ↗</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Metrics Section -->
+        <section>
+            <div class="wrap reveal">
+                <div class="metrics">
+                    <div>
+                        <div class="eyebrow">Measured Outcomes</div>
+                        <h3>Design connected to results.</h3>
+                        <p>Selected outcomes documented in the portfolio. Client-reported metrics remain explicitly identified as such to maintain integrity.</p>
+                    </div>
+                    <div class="facts">
+                        <div class="fact"><b>30%</b><span>Training completion (ComplioPro-X)</span></div>
+                        <div class="fact"><b>90%</b><span>User retention (ComplioPro-X)</span></div>
+                        <div class="fact"><b>60%</b><span>Sales enquiries (Gaming Godfather)</span></div>
+                        <div class="fact"><b>40%</b><span>Engagement (Playsta)</span></div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Footer / Contact Section -->
-    <footer class="contact" id="contact">
-        <div class="wrap">
-            <h2 class="contact-title reveal">Let’s build<br><span>what’s next.</span></h2>
-            <div class="contactgrid reveal">
-                <p>Always open to thoughtful conversations, interesting product challenges, and opportunities to create experiences that make a real difference.</p>
-                <div class="contactlinks">
-                    <a class="magnetic" href="mailto:vysakh.official98@gmail.com"><span>Email</span><span>↗</span></a>
-                    <a class="magnetic" href="https://www.vysakhs.com"><span>vysakhs.com</span><span>↗</span></a>
-                    <a class="magnetic" href="https://www.behance.net/Vysakh_98"><span>Behance</span><span>↗</span></a>
-                    <a class="magnetic" href="https://www.linkedin.com/in/vysakhdesigns/"><span>LinkedIn</span><span>↗</span></a>
+        <!-- Felt Section -->
+        <section id="felt">
+            <div class="wrap">
+                <div class="head reveal">
+                    <h2>Felt.</h2>
+                    <p>A self-initiated, in-progress exploration of emotional memory and reflection, created with neurodivergent experiences in mind.</p>
+                </div>
+                <div class="quote reveal">How might we help people capture meaningful conversations, process emotions and recognise patterns over time—without making reflection feel overwhelming?</div>
+                <div class="insights reveal">
+                    <div class="insight">
+                        <h3>Conversations fade. Emotions remain.</h3>
+                        <p>People often remember how an interaction made them feel while forgetting the exact details of the exchange.</p>
+                    </div>
+                    <div class="insight">
+                        <h3>Unspoken thoughts need a place.</h3>
+                        <p>Participants described mentally revisiting things they wanted to say but never expressed in the moment.</p>
+                    </div>
+                    <div class="insight">
+                        <h3>Patterns are difficult to recognise.</h3>
+                        <p>Without structured reflection, recurring triggers, feelings, and relationship dynamics can remain invisible.</p>
+                    </div>
                 </div>
             </div>
-            <div class="footer-btm reveal">
-                <span>© 2026 Vysakh S</span>
-                <span>Designing with curiosity. Growing with every problem.</span>
+        </section>
+
+        <!-- Marquee Skills -->
+        <div class="marquee-wrapper reveal">
+            <div class="marquee">
+                <div class="marquee-content">
+                    <!-- Duplicated for infinite scroll -->
+                    <div class="marquee-item">Product Design</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">UX Research</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">Information Architecture</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">Interaction Design</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">Prototyping</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">Design Systems</div><div class="marquee-item">•</div>
+                    
+                    <div class="marquee-item">Product Design</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">UX Research</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">Information Architecture</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">Interaction Design</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">Prototyping</div><div class="marquee-item">•</div>
+                    <div class="marquee-item">Design Systems</div><div class="marquee-item">•</div>
+                </div>
+            </div>
+            <div class="marquee reverse">
+                <div class="marquee-content">
+                    <div class="marquee-item">Figma</div><div class="marquee-item">✦</div>
+                    <div class="marquee-item">Framer</div><div class="marquee-item">✦</div>
+                    <div class="marquee-item">Web & Mobile UI</div><div class="marquee-item">✦</div>
+                    <div class="marquee-item">Data Visualisation</div><div class="marquee-item">✦</div>
+                    <div class="marquee-item">HTML/CSS</div><div class="marquee-item">✦</div>
+                    
+                    <div class="marquee-item">Figma</div><div class="marquee-item">✦</div>
+                    <div class="marquee-item">Framer</div><div class="marquee-item">✦</div>
+                    <div class="marquee-item">Web & Mobile UI</div><div class="marquee-item">✦</div>
+                    <div class="marquee-item">Data Visualisation</div><div class="marquee-item">✦</div>
+                    <div class="marquee-item">HTML/CSS</div><div class="marquee-item">✦</div>
+                </div>
             </div>
         </div>
-    </footer>
+
+        <!-- Experience Section -->
+        <section id="experience">
+            <div class="wrap">
+                <div class="head reveal">
+                    <h2>Experience</h2>
+                    <p>Professional product work, international experience, and independent practice.</p>
+                </div>
+                <div>
+                    <div class="role reveal">
+                        <span>May 2025 — Present</span>
+                        <div class="role-content">
+                            <h3>Independent Work</h3>
+                            <p>UI/UX & Visual Design</p>
+                            <small>Bengaluru · Products, identities, social media, print and marketing experiences.</small>
+                        </div>
+                    </div>
+                    <div class="role reveal">
+                        <span>Apr 2024 — Apr 2025</span>
+                        <div class="role-content">
+                            <h3>White Paper Alliance</h3>
+                            <p>UI/UX Designer</p>
+                            <small>Dubai · Enterprise SaaS, SportsTech, iGaming and e-commerce. 11+ products and 400+ screens.</small>
+                        </div>
+                    </div>
+                    <div class="role reveal">
+                        <span>Dec 2021 — Sep 2023</span>
+                        <div class="role-content">
+                            <h3>GameApp Tech</h3>
+                            <p>UI/UX Designer</p>
+                            <small>Bengaluru · Enterprise SaaS, gamification and EdTech. 20+ products delivered.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer / Contact Section -->
+        <footer class="contact" id="contact">
+            <div class="wrap">
+                <h2 class="contact-title reveal">Let’s build<br><span>what’s next.</span></h2>
+                <div class="contactgrid reveal">
+                    <p>Always open to thoughtful conversations, interesting product challenges, and opportunities to create experiences that make a real difference.</p>
+                    <div class="contactlinks">
+                        <a class="magnetic" href="mailto:vysakh.official98@gmail.com"><span>Email</span><span>↗</span></a>
+                        <a class="magnetic" href="https://www.vysakhs.com"><span>vysakhs.com</span><span>↗</span></a>
+                        <a class="magnetic" href="https://www.behance.net/Vysakh_98"><span>Behance</span><span>↗</span></a>
+                        <a class="magnetic" href="https://www.linkedin.com/in/vysakhdesigns/"><span>LinkedIn</span><span>↗</span></a>
+                    </div>
+                </div>
+                <div class="footer-btm reveal">
+                    <span>© 2026 Vysakh S</span>
+                    <span>Designing with curiosity. Growing with every problem.</span>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ======================================================== -->
+    <!-- DYNAMIC PROJECT DETAIL PAGE (Hidden by default) -->
+    <!-- ======================================================== -->
+    <article id="project-page" class="page-section">
+        <div class="wrap">
+            
+            <!-- Go Back Button -->
+            <a href="#" class="back-btn magnetic" onclick="navigateHome(event)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Back to Portfolio
+            </a>
+
+            <!-- Dynamic Header -->
+            <div class="head">
+                <div class="eyebrow" id="dynamic-project-tag">Case Study</div>
+                <h2 id="dynamic-project-title">Project Title</h2>
+            </div>
+
+            <!-- Main Hero Image Placeholder -->
+            <!-- To use a real image, replace the text inside with: <img src="your-image.jpg" alt="Project Hero"> -->
+            <div class="project-hero-img">
+                Hero Image Placeholder (approx 1200x800)
+            </div>
+
+            <!-- Project Details Grid -->
+            <div class="project-grid">
+                <div>
+                    <h3>My Role</h3>
+                    <p>UI/UX Design<br>Information Architecture<br>Prototyping</p>
+                    
+                    <h3 style="margin-top: 40px;">Timeline</h3>
+                    <p>8 Weeks</p>
+                </div>
+                <div>
+                    <h3>About the Project</h3>
+                    <p>This is a placeholder description for the selected project. You can replace this text in the HTML to fully explain the core problem your client faced, the audience you were designing for, and the ultimate goals of the product.</p>
+                    
+                    <h3 style="margin-top: 40px;">The Approach & Solution</h3>
+                    <p>Explain the steps you took to arrive at your final design. Talk about your research phase, the wireframing process, and how you utilized your design system to create a scalable, user-centric solution that delivered real business value.</p>
+                </div>
+            </div>
+
+            <!-- Project Gallery -->
+            <div class="project-gallery">
+                <div class="img-box">Additional UI Mockup Placeholder</div>
+                <div class="img-box">Additional UI Mockup Placeholder</div>
+                <div class="img-box">Additional UI Mockup Placeholder</div>
+            </div>
+
+            <!-- Bottom Go Back Button -->
+            <div style="text-align: center; border-top: 1px solid var(--border); padding: 80px 0;">
+                <a href="#" class="btn-secondary magnetic" onclick="navigateHome(event)">← Back to Home</a>
+            </div>
+        </div>
+    </article>
 
     <!-- Interactive Scripts -->
     <script>
-        // 1. Staggered Scroll Reveal Observer
+        // 1. SPA Navigation Logic
+        const homePage = document.getElementById('home-page');
+        const projectPage = document.getElementById('project-page');
+        
+        // Dynamic elements to update when a project is clicked
+        const projTitle = document.getElementById('dynamic-project-title');
+        const projTag = document.getElementById('dynamic-project-tag');
+
+        function openProject(e, title, tag) {
+            e.preventDefault();
+            // Update dynamic text
+            projTitle.innerText = title;
+            projTag.innerText = tag;
+            
+            // Hide Home, Show Project
+            homePage.classList.remove('active');
+            projectPage.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateHome(e) {
+            // Only prevent default if it's not a hash link jumping to a section on the homepage
+            if(e.currentTarget.getAttribute('href') === '#') {
+                e.preventDefault();
+            }
+            // Hide Project, Show Home
+            projectPage.classList.remove('active');
+            homePage.classList.add('active');
+            
+            // If they clicked the logo or a top link while in a project, scroll to top
+            if(e.currentTarget.classList.contains('logo')) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // 2. Staggered Scroll Reveal Observer
         const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -565,7 +720,7 @@
         
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-        // 2. Custom Cursor Logic
+        // 3. Custom Cursor Logic
         const cursorDot = document.querySelector('.cursor-dot');
         const cursorOutline = document.querySelector('.cursor-outline');
         let mouseX = 0, mouseY = 0;
@@ -589,8 +744,8 @@
         }
         animateCursor();
 
-        // 3. Magnetic Hover & Cursor State Effects
-        const magnetics = document.querySelectorAll('.magnetic, .card, a');
+        // 4. Magnetic Hover & Cursor State Effects
+        const magnetics = document.querySelectorAll('.magnetic, .card, a, button');
         magnetics.forEach(elem => {
             // Cursor expansion
             elem.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
@@ -614,7 +769,7 @@
             }
         });
 
-        // 4. Spotlight effect for Bento Cards
+        // 5. Spotlight effect for Bento Cards
         document.querySelectorAll('.card').forEach(card => {
             card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();
