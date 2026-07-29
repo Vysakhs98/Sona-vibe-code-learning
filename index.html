@@ -1,547 +1,587 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Vysakh S — Product Designer</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vysakh S — UI/UX & Product Designer</title>
+<meta name="description" content="Portfolio of Vysakh S, UI/UX & Product Designer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --void:#0a0a0c;
-    --surface:#131317;
-    --surface-2:#1c1c22;
-    --border:rgba(255,255,255,0.09);
-    --border-soft:rgba(255,255,255,0.05);
-    --ink:#f2f1ee;
-    --ink-dim:#93939c;
-    --ink-faint:#5c5c64;
-    --ember:#ff5a36;
-    --ember-dim:rgba(255,90,54,0.14);
-    --signal:#3dffa6;
-    --signal-dim:rgba(61,255,166,0.14);
-    --display:'Bricolage Grotesque', sans-serif;
-    --body:'Inter', sans-serif;
-    --mono:'IBM Plex Mono', monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    background:var(--void);
-    color:var(--ink);
-    font-family:var(--body);
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-  ::selection{background:var(--ember);color:var(--void);}
-  a{color:inherit;text-decoration:none;}
+    /* =========================================
+       CSS VARIABLES & RESET
+    ========================================= */
+    :root {
+        --bg: #070709;
+        --surface: #121216;
+        --surface-hover: #1a1a20;
+        --border: #23232a;
+        --text: #f5f5f7;
+        --muted: #8b8b98;
+        --accent: #d4ff00;
+        --accent-glow: rgba(212, 255, 0, 0.15);
+        --r-lg: 32px;
+        --r-md: 20px;
+        --r-sm: 12px;
+        --trans: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        line-height: 1.6;
+        overflow-x: hidden;
+        cursor: none; /* Custom cursor */
+    }
 
-  /* ---------- cursor spotlight ---------- */
-  #spotlight{
-    position:fixed;top:0;left:0;width:520px;height:520px;
-    border-radius:50%;pointer-events:none;z-index:2;
-    background:radial-gradient(circle, rgba(255,90,54,0.06) 0%, rgba(61,255,166,0.03) 40%, transparent 70%);
-    transform:translate(-50%,-50%);
-    transition:opacity .3s ease;
-    opacity:0;
-  }
-  @media (pointer:fine){ #spotlight.active{opacity:1;} }
+    ::selection { background: var(--accent); color: #000; }
+    a { color: inherit; text-decoration: none; display: inline-block; }
+    
+    /* Background Elements */
+    .glow-orb {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: -1;
+        pointer-events: none;
+        animation: float 20s infinite ease-in-out alternate;
+    }
+    .glow-orb.top { top: -200px; left: -100px; }
+    .glow-orb.bottom { bottom: 10%; right: -200px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); }
+    
+    @keyframes float {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(50px, 100px) scale(1.2); }
+    }
 
-  /* ---------- layout helpers ---------- */
-  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
-  section{position:relative;padding:140px 0;border-bottom:1px solid var(--border-soft);}
-  .eyebrow{
-    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--ink-dim);display:flex;align-items:center;gap:10px;margin-bottom:22px;
-  }
-  .eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ember);display:inline-block;}
-  h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;}
-  h2{font-size:clamp(30px,4vw,44px);margin-bottom:18px;}
-  p{color:var(--ink-dim);line-height:1.7;font-size:16px;}
-  .lead{font-size:19px;color:var(--ink);max-width:640px;}
+    .wrap { width: min(calc(100% - 48px), 1280px); margin: auto; position: relative; z-index: 1; }
+    
+    h1, h2, h3, .logo { font-family: 'Syne', sans-serif; }
 
-  /* ---------- reveal ---------- */
-  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1);}
-  .reveal.in{opacity:1;transform:translateY(0);}
+    /* =========================================
+       CUSTOM CURSOR
+    ========================================= */
+    .cursor-dot, .cursor-outline {
+        position: fixed;
+        top: 0; left: 0;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        z-index: 9999;
+        pointer-events: none;
+    }
+    .cursor-dot {
+        width: 6px; height: 6px;
+        background-color: var(--accent);
+        transition: width 0.2s, height 0.2s;
+    }
+    .cursor-outline {
+        width: 40px; height: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: width 0.3s, height 0.3s, border-color 0.3s, background-color 0.3s, transform 0.1s ease-out;
+    }
+    .cursor-hover .cursor-outline {
+        width: 60px; height: 60px;
+        border-color: var(--accent);
+        background-color: rgba(212, 255, 0, 0.05);
+        backdrop-filter: blur(2px);
+    }
+    .cursor-hover .cursor-dot { width: 0; height: 0; }
+    @media (max-width: 1024px) { body { cursor: auto; } .cursor-dot, .cursor-outline { display: none; } }
 
-  /* ---------- nav ---------- */
-  nav{
-    position:fixed;top:0;left:0;right:0;z-index:50;
-    display:flex;align-items:center;justify-content:space-between;
-    padding:22px 32px;backdrop-filter:blur(14px);
-    background:rgba(10,10,12,0.6);border-bottom:1px solid var(--border-soft);
-  }
-  .logo{font-family:var(--mono);font-size:14px;letter-spacing:.08em;color:var(--ink);}
-  .logo span{color:var(--ember);}
-  .navlinks{display:flex;gap:34px;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;}
-  .navlinks a{color:var(--ink-dim);transition:color .25s;position:relative;}
-  .navlinks a:hover{color:var(--ink);}
-  .navlinks a.active{color:var(--signal);}
-  .nav-cta{
-    font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;
-    border:1px solid var(--border);padding:9px 16px;border-radius:100px;color:var(--ink);
-  }
-  #menuBtn{display:none;background:none;border:none;color:var(--ink);font-size:22px;cursor:pointer;}
+    /* =========================================
+       NAVIGATION
+    ========================================= */
+    .nav {
+        position: fixed; top: 24px; left: 0; right: 0;
+        z-index: 100;
+        display: flex; justify-content: center;
+    }
+    .navin {
+        display: flex; justify-content: space-between; align-items: center;
+        background: rgba(18, 18, 22, 0.6);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: 99px;
+        padding: 12px 24px 12px 32px;
+        width: min(calc(100% - 48px), 800px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.05em; color: var(--text); }
+    .logo span { color: var(--accent); }
+    .links { display: flex; gap: 8px; }
+    .links a {
+        font-size: 14px; font-weight: 500; color: var(--muted);
+        padding: 10px 20px; border-radius: 99px;
+        transition: var(--trans);
+    }
+    .links a:hover { color: var(--bg); background: var(--text); }
 
-  /* ---------- buttons ---------- */
-  .btn{
-    display:inline-flex;align-items:center;gap:8px;
-    font-family:var(--mono);font-size:13px;letter-spacing:.05em;text-transform:uppercase;
-    padding:15px 26px;border-radius:100px;cursor:pointer;transition:transform .2s ease;
-  }
-  .btn-primary{background:var(--ember);color:var(--void);}
-  .btn-ghost{border:1px solid var(--border);color:var(--ink);}
+    /* =========================================
+       HERO
+    ========================================= */
+    .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 100px; }
+    .eyebrow {
+        display: inline-flex; align-items: center; gap: 12px;
+        font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 600;
+        color: var(--accent); margin-bottom: 24px;
+        padding: 8px 16px; border: 1px solid var(--accent-glow); border-radius: 99px;
+        background: rgba(212, 255, 0, 0.03);
+    }
+    .eyebrow::before { content: ""; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
+    .hero h1 { font-size: clamp(60px, 9vw, 150px); line-height: 0.9; letter-spacing: -0.04em; margin-bottom: 40px; }
+    .hero h1 span { color: var(--muted); font-style: italic; font-family: 'Syne', sans-serif; font-weight: 400; }
+    
+    .herofoot { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: end; margin-top: 40px; }
+    .intro { font-size: clamp(18px, 1.5vw, 24px); color: var(--muted); font-weight: 300; max-width: 600px; }
+    .stats { display: flex; gap: 40px; }
+    .stat { display: flex; flex-direction: column; }
+    .stat b { font-family: 'Syne', sans-serif; font-size: 48px; line-height: 1; margin-bottom: 8px; color: var(--text); }
+    .stat span { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
-  /* ---------- hero ---------- */
-  #hero{
-    min-height:100vh;display:flex;flex-direction:column;justify-content:center;
-    padding-top:120px;
-    background-image:
-      linear-gradient(var(--border-soft) 1px, transparent 1px),
-      linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);
-    background-size:64px 64px;
-    background-position:center top;
-  }
-  #hero::after{
-    content:'';position:absolute;inset:0;
-    background:radial-gradient(ellipse 800px 500px at 50% 20%, rgba(255,90,54,0.08), transparent 60%);
-    pointer-events:none;
-  }
-  .hero-name{font-size:clamp(52px,9vw,108px);line-height:.98;}
-  .hero-role{
-    font-family:var(--mono);font-size:clamp(15px,2vw,19px);color:var(--signal);
-    margin:22px 0 30px;letter-spacing:.02em;
-  }
-  .hero-desc{max-width:560px;font-size:17px;margin-bottom:44px;}
-  .hero-actions{display:flex;gap:16px;margin-bottom:80px;flex-wrap:wrap;}
-  .statrow{display:grid;grid-template-columns:repeat(4,auto);gap:52px;font-family:var(--mono);}
-  .stat b{display:block;font-family:var(--display);font-size:30px;color:var(--ink);font-weight:700;}
-  .stat span{font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.1em;}
+    /* =========================================
+       SECTIONS & HEADINGS
+    ========================================= */
+    section { padding: 120px 0; position: relative; }
+    .head { margin-bottom: 60px; }
+    .head h2 { font-size: clamp(48px, 6vw, 84px); letter-spacing: -0.04em; line-height: 0.95; margin-bottom: 24px; }
+    .head p { font-size: 18px; color: var(--muted); max-width: 500px; font-weight: 300; }
 
-  /* ---------- about / highlights ---------- */
-  .about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:80px;align-items:start;}
-  @media(max-width:860px){.about-grid{grid-template-columns:1fr;gap:40px;}}
-  .quote-block{
-    background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:34px;
-  }
-  .quote-block p{color:var(--ink);font-size:18px;font-family:var(--display);font-weight:500;line-height:1.5;}
-  .linkrow{display:flex;gap:14px;margin-top:26px;flex-wrap:wrap;}
-  .linkrow a{
-    font-family:var(--mono);font-size:12.5px;border:1px solid var(--border);padding:10px 16px;
-    border-radius:100px;transition:.25s;color:var(--ink-dim);
-  }
-  .linkrow a:hover{border-color:var(--signal);color:var(--signal);}
+    /* =========================================
+       BENTO GRID (WORK)
+    ========================================= */
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+    
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 40px;
+        display: flex; flex-direction: column; justify-content: space-between;
+        position: relative; overflow: hidden;
+        transition: var(--trans);
+        min-height: 480px;
+        group: card-hover;
+    }
+    
+    /* Bento Sizing */
+    .card:nth-child(1) { grid-column: span 8; }
+    .card:nth-child(2) { grid-column: span 4; background: linear-gradient(145deg, var(--surface) 0%, #161811 100%); }
+    .card:nth-child(3) { grid-column: span 5; }
+    .card:nth-child(4) { grid-column: span 7; }
 
-  /* ---------- skills ---------- */
-  .skill-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
-  @media(max-width:860px){.skill-grid{grid-template-columns:repeat(2,1fr);}}
-  .skill-cell{background:var(--surface);padding:30px 26px;}
-  .skill-cell h4{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ember);margin-bottom:16px;}
-  .skill-cell ul{list-style:none;}
-  .skill-cell li{color:var(--ink-dim);font-size:14.5px;padding:5px 0;border-bottom:1px dashed var(--border-soft);}
-  .skill-cell li:last-child{border-bottom:none;}
+    .card::after {
+        content: ""; position: absolute; inset: 0;
+        background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.03), transparent 40%);
+        opacity: 0; transition: opacity var(--trans); z-index: 1; pointer-events: none;
+    }
+    
+    .card:hover { transform: translateY(-8px); border-color: rgba(212, 255, 0, 0.3); box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+    .card:hover::after { opacity: 1; }
 
-  /* ---------- experience timeline ---------- */
-  .exp-block{display:grid;grid-template-columns:220px 1fr;gap:50px;padding:56px 0;border-top:1px solid var(--border-soft);}
-  @media(max-width:760px){.exp-block{grid-template-columns:1fr;gap:20px;}}
-  .exp-meta{font-family:var(--mono);}
-  .exp-meta .role{color:var(--ink);font-size:16px;margin-bottom:6px;font-weight:500;}
-  .exp-meta .company{font-family:var(--display);font-size:24px;font-weight:700;margin-bottom:10px;}
-  .exp-meta .dur{color:var(--ink-faint);font-size:12.5px;}
-  .exp-cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
-  @media(max-width:600px){.exp-cols{grid-template-columns:1fr;}}
-  .exp-cols h5{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:14px;}
-  .exp-cols li{color:var(--ink-dim);font-size:14.5px;line-height:1.7;padding-left:16px;position:relative;margin-bottom:8px;}
-  .exp-cols li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--ember);}
-  .exp-cols.achieve li::before{background:var(--signal);}
+    .card-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin-bottom: 60px; }
+    .tag { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 99px; padding: 8px 16px; font-size: 12px; font-weight: 500; }
+    .num { font-family: 'Syne', sans-serif; font-size: 16px; color: var(--muted); }
+    
+    .card-bottom { position: relative; z-index: 2; }
+    .card h3 { font-size: clamp(28px, 3vw, 42px); line-height: 1.1; margin-bottom: 16px; }
+    .card p { color: var(--muted); font-size: 16px; max-width: 400px; }
 
-  /* ---------- project grids ---------- */
-  .proj-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
-  @media(max-width:900px){.proj-grid{grid-template-columns:repeat(2,1fr);}}
-  @media(max-width:520px){.proj-grid{grid-template-columns:1fr;}}
-  .proj-card{
-    border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface);
-    transition:transform .35s cubic-bezier(.16,1,.3,1), border-color .35s;
-  }
-  .proj-card:hover{transform:translateY(-6px);border-color:var(--ember);}
-  .proj-thumb{
-    height:150px;position:relative;overflow:hidden;
-    background:linear-gradient(135deg, var(--surface-2), var(--void));
-  }
-  .proj-thumb::after{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--border-soft) 1px, transparent 1px),linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);background-size:16px 16px;}
-  .proj-thumb .glyph{position:absolute;bottom:14px;left:16px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);}
-  .proj-info{padding:18px 18px 22px;}
-  .proj-info h4{font-family:var(--display);font-size:16.5px;font-weight:700;margin-bottom:4px;}
-  .proj-info span{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;}
+    /* =========================================
+       METRICS & FELT
+    ========================================= */
+    .metrics { background: var(--accent); border-radius: var(--r-lg); padding: 60px; color: #000; display: grid; grid-template-columns: 1fr 1.5fr; gap: 80px; align-items: center; }
+    .metrics .eyebrow { border-color: rgba(0,0,0,0.2); background: rgba(0,0,0,0.05); color: #000; }
+    .metrics .eyebrow::before { background: #000; box-shadow: none; }
+    .metrics h3 { font-size: clamp(36px, 4vw, 56px); margin: 20px 0; letter-spacing: -0.04em; }
+    .metrics > div > p { color: rgba(0,0,0,0.7); font-size: 18px; }
+    
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .fact { background: rgba(0,0,0,0.05); border-radius: var(--r-md); padding: 30px; border: 1px solid rgba(0,0,0,0.05); }
+    .fact b { font-family: 'Syne', sans-serif; font-size: 42px; display: block; margin-bottom: 8px; }
+    .fact span { font-size: 14px; color: rgba(0,0,0,0.6); font-weight: 500; }
 
-  /* ---------- felt ---------- */
-  #felt{
-    background:radial-gradient(ellipse 700px 400px at 15% 0%, var(--signal-dim), transparent 60%);
-  }
-  .felt-shell{border:1px solid var(--border);border-radius:24px;padding:56px;background:var(--surface);}
-  @media(max-width:700px){.felt-shell{padding:32px;}}
-  .felt-tag{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--signal);border:1px solid var(--signal-dim);background:var(--signal-dim);padding:6px 14px;border-radius:100px;margin-bottom:22px;}
-  .felt-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:44px;}
-  @media(max-width:760px){.felt-grid{grid-template-columns:1fr;}}
-  .felt-grid h5{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px;}
-  .felt-grid p{font-size:15px;margin-bottom:14px;}
+    .quote { font-family: 'Syne', sans-serif; font-size: clamp(32px, 5vw, 64px); line-height: 1.1; letter-spacing: -0.03em; max-width: 1000px; margin: 80px 0; color: var(--text); }
+    
+    .insights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+    .insight { padding-top: 30px; border-top: 1px solid var(--border); }
+    .insight h3 { font-size: 24px; margin-bottom: 16px; color: var(--text); }
+    .insight p { color: var(--muted); font-size: 15px; }
 
-  /* ---------- independent work ---------- */
-  .iw-group{margin-bottom:54px;}
-  .iw-group:last-child{margin-bottom:0;}
-  .iw-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;}
-  .iw-head h3{font-family:var(--display);font-size:20px;}
-  .iw-head span{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);}
-  .iw-list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-  @media(max-width:820px){.iw-list{grid-template-columns:repeat(2,1fr);}}
-  @media(max-width:520px){.iw-list{grid-template-columns:1fr;}}
-  .iw-item{
-    border:1px solid var(--border-soft);border-radius:12px;padding:18px 20px;
-    display:flex;justify-content:space-between;align-items:center;transition:.25s;
-  }
-  .iw-item:hover{border-color:var(--ember);background:var(--surface);}
-  .iw-item .n{font-size:14.5px;font-weight:500;}
-  .iw-item .t{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;}
+    /* =========================================
+       EXPERIENCE & MARQUEE SKILLS
+    ========================================= */
+    .role { display: grid; grid-template-columns: 200px 1fr; gap: 40px; padding: 40px 0; border-top: 1px solid var(--border); transition: var(--trans); }
+    .role:hover { padding-left: 20px; border-top-color: var(--accent); }
+    .role span { color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 600; }
+    .role-content h3 { font-size: 32px; margin-bottom: 8px; }
+    .role-content p { color: var(--muted); font-size: 18px; }
+    .role-content small { display: block; margin-top: 8px; font-size: 15px; color: #555; }
 
-  /* ---------- contact ---------- */
-  #contact{border-bottom:none;text-align:center;padding:160px 0;}
-  #contact h2{font-size:clamp(36px,6vw,64px);max-width:760px;margin:0 auto 26px;}
-  #contact p{max-width:480px;margin:0 auto 44px;}
-  .contact-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+    .marquee-wrapper { margin: 100px 0; position: relative; overflow: hidden; width: 100vw; left: 50%; right: 50%; margin-left: -50vw; margin-right: -50vw; transform: rotate(-2deg); }
+    .marquee { display: flex; white-space: nowrap; overflow: hidden; background: var(--surface); padding: 20px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .marquee.reverse { transform: rotate(4deg); background: var(--accent); color: #000; border: none; margin-top: -30px; }
+    .marquee-content { display: flex; animation: scroll 25s linear infinite; }
+    .marquee.reverse .marquee-content { animation-direction: reverse; animation-duration: 30s; }
+    .marquee-item { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; padding: 0 30px; text-transform: uppercase; }
+    .marquee.reverse .marquee-item { font-size: 20px; }
+    
+    @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
-  footer{padding:36px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-family:var(--mono);font-size:12px;color:var(--ink-faint);}
-  footer a{color:var(--ink-dim);}
-  footer a:hover{color:var(--signal);}
+    /* =========================================
+       FOOTER & CONTACT
+    ========================================= */
+    .contact { padding: 120px 0 40px; position: relative; }
+    .contact-title { font-size: clamp(60px, 10vw, 180px); line-height: 0.8; letter-spacing: -0.05em; margin-bottom: 80px; text-align: center; color: var(--text); }
+    .contact-title span { color: var(--accent); }
+    
+    .contactgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; background: var(--surface); padding: 60px; border-radius: var(--r-lg); border: 1px solid var(--border); }
+    .contactgrid p { font-size: 24px; color: var(--muted); font-weight: 300; line-height: 1.5; }
+    
+    .contactlinks { display: flex; flex-direction: column; }
+    .contactlinks a { 
+        display: flex; justify-content: space-between; align-items: center; 
+        padding: 24px 0; border-bottom: 1px solid var(--border); 
+        font-family: 'Syne', sans-serif; font-size: 24px; transition: var(--trans);
+    }
+    .contactlinks a:hover { color: var(--accent); padding-left: 20px; padding-right: 20px; border-color: var(--accent); }
+    
+    .footer-btm { display: flex; justify-content: space-between; margin-top: 60px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 24px; }
 
-  @media(max-width:760px){
-    .navlinks{display:none;}
-    #menuBtn{display:block;}
-    section{padding:90px 0;}
-    .statrow{grid-template-columns:repeat(2,1fr);gap:28px;}
-  }
+    /* =========================================
+       ANIMATIONS & RESPONSIVE
+    ========================================= */
+    .reveal { opacity: 0; transform: translateY(60px) rotateX(-10deg); transform-origin: bottom center; transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.show { opacity: 1; transform: translateY(0) rotateX(0); }
+
+    .magnetic { display: inline-block; cursor: pointer; }
+
+    @media (max-width: 900px) {
+        .links { display: none; }
+        .navin { width: auto; border-radius: 20px; padding: 16px; }
+        .herofoot, .metrics, .contactgrid { grid-template-columns: 1fr; gap: 40px; }
+        .card:nth-child(n) { grid-column: span 12; min-height: auto; }
+        .insights { grid-template-columns: 1fr; }
+        .role { grid-template-columns: 1fr; gap: 12px; padding: 30px 0; }
+        .role:hover { padding-left: 0; }
+        .metrics { padding: 40px 24px; }
+        .facts { grid-template-columns: 1fr; }
+        .hero { padding-top: 140px; }
+    }
 </style>
 </head>
 <body>
+    
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
 
-<div id="spotlight"></div>
+    <!-- Background Orbs -->
+    <div class="glow-orb top"></div>
+    <div class="glow-orb bottom"></div>
 
-<nav>
-  <div class="logo">VYSAKH<span>.</span>S</div>
-  <div class="navlinks" id="navlinks">
-    <a href="#about">About</a>
-    <a href="#work">Work</a>
-    <a href="#felt">Felt</a>
-    <a href="#independent">Independent</a>
-    <a href="#contact">Contact</a>
-  </div>
-  <a href="#contact" class="nav-cta">Get in touch</a>
-</nav>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="wrap navin">
+            <a class="logo magnetic" href="#">VS<span>.</span></a>
+            <div class="links">
+                <a href="#work" class="magnetic">Work</a>
+                <a href="#felt" class="magnetic">Felt</a>
+                <a href="#experience" class="magnetic">Experience</a>
+                <a href="#contact" class="magnetic">Contact</a>
+            </div>
+        </div>
+    </nav>
 
-<!-- HERO -->
-<section id="hero">
-  <div class="wrap">
-    <div class="eyebrow">Product Designer — India / UAE</div>
-    <h1 class="hero-name">Vysakh S</h1>
-    <div class="hero-role">UI/UX &amp; Product Design — turning ambiguity into shipped interfaces.</div>
-    <p class="hero-desc">I design digital products by understanding people first — research, UX strategy, interaction design, and design systems that hold up in production, across SaaS, sports tech, and enterprise software.</p>
-    <div class="hero-actions">
-      <a href="#work" class="btn btn-primary magnetic">View Work →</a>
-      <a href="#contact" class="btn btn-ghost magnetic">Get in Touch</a>
+    <!-- Hero Section -->
+    <header class="hero wrap">
+        <div class="reveal">
+            <div class="eyebrow">UI/UX & Product Designer</div>
+            <h1>Designing clarity<br><span>into complexity.</span></h1>
+        </div>
+        <div class="herofoot reveal">
+            <p class="intro">I’m Vysakh S. I design digital products across SaaS, enterprise, and mobile platforms—combining deep research, interaction design, and visual storytelling to create scalable experiences.</p>
+            <div class="stats">
+                <div class="stat"><b>3+</b><span>Years</span></div>
+                <div class="stat"><b>30+</b><span>Products</span></div>
+                <div class="stat"><b>400+</b><span>Screens</span></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Work Section -->
+    <section id="work">
+        <div class="wrap">
+            <div class="head reveal">
+                <h2>Selected Work</h2>
+                <p>Enterprise learning, sports, iGaming, commerce, and independent product explorations across India and the UAE.</p>
+            </div>
+            <div class="grid">
+                <!-- Card 1 -->
+                <article class="card reveal" data-magnetic>
+                    <div class="card-top">
+                        <span class="tag">Enterprise SaaS · Gamification</span>
+                        <span class="num">01</span>
+                    </div>
+                    <div class="card-bottom">
+                        <h3>Making compliance training engaging.</h3>
+                        <p>Designed learner journeys, assessments, gamification mechanics, and reusable UI patterns for ComplioPro-X.</p>
+                    </div>
+                </article>
+                <!-- Card 2 -->
+                <article class="card reveal" data-magnetic style="transition-delay: 0.1s;">
+                    <div class="card-top">
+                        <span class="tag">Mobile · EdTech</span>
+                        <span class="num">02</span>
+                    </div>
+                    <div class="card-bottom">
+                        <h3>Sanskrit, made approachable.</h3>
+                        <p>Designed key learning journeys and gamified interfaces for Little Guru, an ICCR-backed application.</p>
+                    </div>
+                </article>
+                <!-- Card 3 -->
+                <article class="card reveal" data-magnetic>
+                    <div class="card-top">
+                        <span class="tag">Mobile · Tourism</span>
+                        <span class="num">03</span>
+                    </div>
+                    <div class="card-bottom">
+                        <h3>An island in your pocket.</h3>
+                        <p>Interactive maps and biodiversity discovery for the official tourism application of Moyenne Island, Seychelles.</p>
+                    </div>
+                </article>
+                <!-- Card 4 -->
+                <article class="card reveal" data-magnetic style="transition-delay: 0.1s;">
+                    <div class="card-top">
+                        <span class="tag">B2B · Enterprise</span>
+                        <span class="num">04</span>
+                    </div>
+                    <div class="card-bottom">
+                        <h3>Structuring complex B2B products.</h3>
+                        <p>Unified sportsbook, casino, and back-office offerings through scalable UI components for Gaming Godfather.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metrics Section -->
+    <section>
+        <div class="wrap reveal">
+            <div class="metrics">
+                <div>
+                    <div class="eyebrow">Measured Outcomes</div>
+                    <h3>Design connected to results.</h3>
+                    <p>Selected outcomes documented in the portfolio. Client-reported metrics remain explicitly identified as such to maintain integrity.</p>
+                </div>
+                <div class="facts">
+                    <div class="fact"><b>30%</b><span>Training completion (ComplioPro-X)</span></div>
+                    <div class="fact"><b>90%</b><span>User retention (ComplioPro-X)</span></div>
+                    <div class="fact"><b>60%</b><span>Sales enquiries (Gaming Godfather)</span></div>
+                    <div class="fact"><b>40%</b><span>Engagement (Playsta)</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Felt Section -->
+    <section id="felt">
+        <div class="wrap">
+            <div class="head reveal">
+                <h2>Felt.</h2>
+                <p>A self-initiated, in-progress exploration of emotional memory and reflection, created with neurodivergent experiences in mind.</p>
+            </div>
+            <div class="quote reveal">How might we help people capture meaningful conversations, process emotions and recognise patterns over time—without making reflection feel overwhelming?</div>
+            <div class="insights reveal">
+                <div class="insight">
+                    <h3>Conversations fade. Emotions remain.</h3>
+                    <p>People often remember how an interaction made them feel while forgetting the exact details of the exchange.</p>
+                </div>
+                <div class="insight">
+                    <h3>Unspoken thoughts need a place.</h3>
+                    <p>Participants described mentally revisiting things they wanted to say but never expressed in the moment.</p>
+                </div>
+                <div class="insight">
+                    <h3>Patterns are difficult to recognise.</h3>
+                    <p>Without structured reflection, recurring triggers, feelings, and relationship dynamics can remain invisible.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee Skills -->
+    <div class="marquee-wrapper reveal">
+        <div class="marquee">
+            <div class="marquee-content">
+                <!-- Duplicated for infinite scroll -->
+                <div class="marquee-item">Product Design</div><div class="marquee-item">•</div>
+                <div class="marquee-item">UX Research</div><div class="marquee-item">•</div>
+                <div class="marquee-item">Information Architecture</div><div class="marquee-item">•</div>
+                <div class="marquee-item">Interaction Design</div><div class="marquee-item">•</div>
+                <div class="marquee-item">Prototyping</div><div class="marquee-item">•</div>
+                <div class="marquee-item">Design Systems</div><div class="marquee-item">•</div>
+                
+                <div class="marquee-item">Product Design</div><div class="marquee-item">•</div>
+                <div class="marquee-item">UX Research</div><div class="marquee-item">•</div>
+                <div class="marquee-item">Information Architecture</div><div class="marquee-item">•</div>
+                <div class="marquee-item">Interaction Design</div><div class="marquee-item">•</div>
+                <div class="marquee-item">Prototyping</div><div class="marquee-item">•</div>
+                <div class="marquee-item">Design Systems</div><div class="marquee-item">•</div>
+            </div>
+        </div>
+        <div class="marquee reverse">
+            <div class="marquee-content">
+                <div class="marquee-item">Figma</div><div class="marquee-item">✦</div>
+                <div class="marquee-item">Framer</div><div class="marquee-item">✦</div>
+                <div class="marquee-item">Web & Mobile UI</div><div class="marquee-item">✦</div>
+                <div class="marquee-item">Data Visualisation</div><div class="marquee-item">✦</div>
+                <div class="marquee-item">HTML/CSS</div><div class="marquee-item">✦</div>
+                
+                <div class="marquee-item">Figma</div><div class="marquee-item">✦</div>
+                <div class="marquee-item">Framer</div><div class="marquee-item">✦</div>
+                <div class="marquee-item">Web & Mobile UI</div><div class="marquee-item">✦</div>
+                <div class="marquee-item">Data Visualisation</div><div class="marquee-item">✦</div>
+                <div class="marquee-item">HTML/CSS</div><div class="marquee-item">✦</div>
+            </div>
+        </div>
     </div>
-    <div class="statrow">
-      <div class="stat"><b>3</b><span>Years Experience</span></div>
-      <div class="stat"><b>30+</b><span>Products Shipped</span></div>
-      <div class="stat"><b>2</b><span>Countries — IN / UAE</span></div>
-      <div class="stat"><b>5</b><span>Core Disciplines</span></div>
-    </div>
-  </div>
-</section>
 
-<!-- ABOUT -->
-<section id="about">
-  <div class="wrap">
-    <div class="about-grid">
-      <div class="reveal">
-        <div class="eyebrow">About</div>
-        <h2>Great products are built by understanding people first.</h2>
-        <p class="lead">I'm a UI/UX &amp; Product Designer with about three years of experience designing digital products across India and the UAE — SaaS platforms, sports technology, enterprise software, and mobile applications.</p>
-        <p style="margin-top:18px;">I design products that solve real problems rather than simply looking attractive. Every decision should be intentional, backed by research, and aligned with both user needs and business goals — I enjoy simplifying complexity into experiences that feel intuitive and memorable.</p>
-        <div class="linkrow">
-          <a href="https://www.vysakhs.com" target="_blank">vysakhs.com</a>
-          <a href="https://behance.net/Vysakh_98" target="_blank">Behance ↗</a>
-          <a href="#contact">LinkedIn ↗</a>
+    <!-- Experience Section -->
+    <section id="experience">
+        <div class="wrap">
+            <div class="head reveal">
+                <h2>Experience</h2>
+                <p>Professional product work, international experience, and independent practice.</p>
+            </div>
+            <div>
+                <div class="role reveal">
+                    <span>May 2025 — Present</span>
+                    <div class="role-content">
+                        <h3>Independent Work</h3>
+                        <p>UI/UX & Visual Design</p>
+                        <small>Bengaluru · Products, identities, social media, print and marketing experiences.</small>
+                    </div>
+                </div>
+                <div class="role reveal">
+                    <span>Apr 2024 — Apr 2025</span>
+                    <div class="role-content">
+                        <h3>White Paper Alliance</h3>
+                        <p>UI/UX Designer</p>
+                        <small>Dubai · Enterprise SaaS, SportsTech, iGaming and e-commerce. 11+ products and 400+ screens.</small>
+                    </div>
+                </div>
+                <div class="role reveal">
+                    <span>Dec 2021 — Sep 2023</span>
+                    <div class="role-content">
+                        <h3>GameApp Tech</h3>
+                        <p>UI/UX Designer</p>
+                        <small>Bengaluru · Enterprise SaaS, gamification and EdTech. 20+ products delivered.</small>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-      <div class="quote-block reveal">
-        <p>"Design isn't about making things look attractive — it's about making complexity disappear, one intentional decision at a time."</p>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- SKILLS -->
-<section id="skills">
-  <div class="wrap">
-    <div class="eyebrow reveal">Skills</div>
-    <h2 class="reveal">A full-stack design toolkit</h2>
-    <div class="skill-grid" style="margin-top:40px;">
-      <div class="skill-cell reveal">
-        <h4>UX</h4>
-        <ul><li>User Research</li><li>Personas &amp; Journey Mapping</li><li>Information Architecture</li><li>User Flows</li><li>Usability Testing</li><li>Accessibility</li></ul>
-      </div>
-      <div class="skill-cell reveal">
-        <h4>Product Design</h4>
-        <ul><li>Problem Framing</li><li>Feature Prioritization</li><li>Interaction Design</li><li>Wireframing &amp; Prototyping</li><li>Design Systems</li><li>Responsive Design</li></ul>
-      </div>
-      <div class="skill-cell reveal">
-        <h4>Visual Design</h4>
-        <ul><li>Typography &amp; Layout</li><li>Color Systems</li><li>Visual Hierarchy</li><li>Brand Identity</li><li>Marketing Collateral</li><li>Print Design</li></ul>
-      </div>
-      <div class="skill-cell reveal">
-        <h4>Tools</h4>
-        <ul><li>Figma · Adobe XD</li><li>Photoshop · Illustrator</li><li>Framer · Hotjar · Marvel</li><li>Relume</li><li>Midjourney · Leonardo AI</li><li>ChatGPT · Google AI Studio</li></ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- WORK -->
-<section id="work">
-  <div class="wrap">
-    <div class="eyebrow reveal">Experience</div>
-    <h2 class="reveal">Where the work happened</h2>
-
-    <div class="exp-block reveal">
-      <div class="exp-meta">
-        <div class="company">GameApp Tech</div>
-        <div class="role">UI/UX Designer</div>
-        <div class="dur">Bangalore · Dec 2021 — Sep 2023</div>
-      </div>
-      <div>
-        <div class="exp-cols">
-          <div>
-            <h5>Responsibilities</h5>
-            <ul>
-              <li>Designed UX for SaaS products end to end</li>
-              <li>Built user journeys, wireframes and design systems</li>
-              <li>Designed responsive web applications</li>
-              <li>Partnered closely with developers and stakeholders</li>
-            </ul>
-          </div>
-          <div class="exp-cols achieve" style="display:block;">
-            <h5>Achievements</h5>
-            <ul>
-              <li>Designed 30+ digital products</li>
-              <li>Improved completion rate by ~30%</li>
-              <li>Improved learner retention by ~90%</li>
-              <li>Built LMS for Indian Olympic coaches</li>
-            </ul>
-          </div>
+    <!-- Footer / Contact Section -->
+    <footer class="contact" id="contact">
+        <div class="wrap">
+            <h2 class="contact-title reveal">Let’s build<br><span>what’s next.</span></h2>
+            <div class="contactgrid reveal">
+                <p>Always open to thoughtful conversations, interesting product challenges, and opportunities to create experiences that make a real difference.</p>
+                <div class="contactlinks">
+                    <a class="magnetic" href="mailto:vysakh.official98@gmail.com"><span>Email</span><span>↗</span></a>
+                    <a class="magnetic" href="https://www.vysakhs.com"><span>vysakhs.com</span><span>↗</span></a>
+                    <a class="magnetic" href="https://www.behance.net/Vysakh_98"><span>Behance</span><span>↗</span></a>
+                    <a class="magnetic" href="https://www.linkedin.com/in/vysakhdesigns/"><span>LinkedIn</span><span>↗</span></a>
+                </div>
+            </div>
+            <div class="footer-btm reveal">
+                <span>© 2026 Vysakh S</span>
+                <span>Designing with curiosity. Growing with every problem.</span>
+            </div>
         </div>
-        <div class="proj-grid" style="margin-top:36px;">
-          <div class="proj-card"><div class="proj-thumb"><span class="glyph">01</span></div><div class="proj-info"><h4>Gamified Compliance</h4><span>Training Platform</span></div></div>
-          <div class="proj-card"><div class="proj-thumb"><span class="glyph">02</span></div><div class="proj-info"><h4>Sports Marketplace</h4><span>Information Platform</span></div></div>
-          <div class="proj-card"><div class="proj-thumb"><span class="glyph">03</span></div><div class="proj-info"><h4>GameApp Website</h4><span>Web Platform</span></div></div>
-          <div class="proj-card"><div class="proj-thumb"><span class="glyph">04</span></div><div class="proj-info"><h4>Learning Platform</h4><span>LMS</span></div></div>
-        </div>
-      </div>
-    </div>
+    </footer>
 
-    <div class="exp-block reveal">
-      <div class="exp-meta">
-        <div class="company">White Paper Alliance</div>
-        <div class="role">UI/UX Designer</div>
-        <div class="dur">Dubai · Apr 2024 — Mar 2025</div>
-      </div>
-      <div>
-        <div class="exp-cols">
-          <div>
-            <h5>Responsibilities</h5>
-            <ul>
-              <li>Designed web and mobile products</li>
-              <li>Conducted UX audits and user research</li>
-              <li>Built wireframes and interactive prototypes</li>
-              <li>Created scalable design systems</li>
-            </ul>
-          </div>
-          <div class="exp-cols achieve" style="display:block;">
-            <h5>Achievements</h5>
-            <ul>
-              <li>Designed a sports scoring application</li>
-              <li>Created a complete brand identity</li>
-              <li>Improved website UX and traffic</li>
-              <li>Delivered for international clients</li>
-            </ul>
-          </div>
-        </div>
-        <div class="proj-grid" style="margin-top:36px;">
-          <div class="proj-card"><div class="proj-thumb"><span class="glyph">01</span></div><div class="proj-info"><h4>Sports Scoring</h4><span>Platform</span></div></div>
-          <div class="proj-card"><div class="proj-thumb"><span class="glyph">02</span></div><div class="proj-info"><h4>Business Website</h4><span>Web Platform</span></div></div>
-          <div class="proj-card"><div class="proj-thumb"><span class="glyph">03</span></div><div class="proj-info"><h4>Mobile Experience</h4><span>Mobile App</span></div></div>
-          <div class="proj-card"><div class="proj-thumb"><span class="glyph">04</span></div><div class="proj-info"><h4>Enterprise Solutions</h4><span>Enterprise Software</span></div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+    <!-- Interactive Scripts -->
+    <script>
+        // 1. Staggered Scroll Reveal Observer
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                    observer.unobserve(entry.target); // Run once
+                }
+            });
+        }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+        
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-<!-- FELT -->
-<section id="felt">
-  <div class="wrap">
-    <div class="felt-shell reveal">
-      <span class="felt-tag">Self-Initiated · Work in Progress</span>
-      <h2>Felt</h2>
-      <p class="lead">A quiet space for conversations that fade, and emotions that don't — built for neurodivergent people to capture what's said, process what's felt, and recognize the patterns in between.</p>
+        // 2. Custom Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        let mouseX = 0, mouseY = 0;
+        let outlineX = 0, outlineY = 0;
 
-      <div class="felt-grid">
-        <div>
-          <h5>Problem</h5>
-          <p>Meaningful conversations are easily forgotten. Emotions remain unresolved. Neurodivergent individuals often need a structured yet emotionally safe way to revisit conversations and reflect.</p>
-          <h5 style="margin-top:26px;">Research</h5>
-          <p>Five qualitative interviews, focused on memory, emotional processing, relationship patterns, reflection habits, and neurodivergent experiences.</p>
-        </div>
-        <div>
-          <h5>Key Insights</h5>
-          <p>Conversations fade, but emotions remain. People need a place for unspoken thoughts. Emotional patterns are hard to recognize alone — and reflection should feel supportive, not clinical.</p>
-          <h5 style="margin-top:26px;">Design Opportunity</h5>
-          <p>How might we help people capture meaningful conversations and recognize recurring patterns, in an experience that feels comforting rather than overwhelming?</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            // Immediate dot follow
+            cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+        });
 
-<!-- INDEPENDENT WORK -->
-<section id="independent">
-  <div class="wrap">
-    <div class="eyebrow reveal">Independent Work</div>
-    <h2 class="reveal">Freelance, self-initiated &amp; assessment projects</h2>
+        // Smooth follower animation
+        function animateCursor() {
+            let dx = mouseX - outlineX;
+            let dy = mouseY - outlineY;
+            outlineX += dx * 0.15;
+            outlineY += dy * 0.15;
+            cursorOutline.style.transform = `translate(${outlineX}px, ${outlineY}px)`;
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
 
-    <div style="margin-top:44px;">
-      <div class="iw-group reveal">
-        <div class="iw-head"><h3>Digital Products &amp; UI/UX</h3><span>4 Projects</span></div>
-        <div class="iw-list">
-          <div class="iw-item"><span class="n">Brioche</span><span class="t">HR SaaS</span></div>
-          <div class="iw-item"><span class="n">Ela</span><span class="t">Plant Care App</span></div>
-          <div class="iw-item"><span class="n">MOVR</span><span class="t">AI Wellness</span></div>
-          <div class="iw-item"><span class="n">Sahim Souq</span><span class="t">Bilingual FinTech</span></div>
-        </div>
-      </div>
+        // 3. Magnetic Hover & Cursor State Effects
+        const magnetics = document.querySelectorAll('.magnetic, .card, a');
+        magnetics.forEach(elem => {
+            // Cursor expansion
+            elem.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            elem.addEventListener('mouseleave', () => {
+                document.body.classList.remove('cursor-hover');
+                elem.style.transform = ''; // Reset magnetic pull
+            });
 
-      <div class="iw-group reveal">
-        <div class="iw-head"><h3>Branding &amp; Visual Identity</h3><span>4 Projects</span></div>
-        <div class="iw-list">
-          <div class="iw-item"><span class="n">Yureka Kitchen</span><span class="t">Restaurant</span></div>
-          <div class="iw-item"><span class="n">Sakura Patisserie</span><span class="t">Brand Identity</span></div>
-          <div class="iw-item"><span class="n">Refrocast-Tech</span><span class="t">Technology</span></div>
-          <div class="iw-item"><span class="n">Groden</span><span class="t">Brand Identity</span></div>
-        </div>
-      </div>
+            // Magnetic Pull Logic (Only for explicitly marked .magnetic items)
+            if(elem.classList.contains('magnetic')) {
+                elem.addEventListener('mousemove', (e) => {
+                    const rect = elem.getBoundingClientRect();
+                    const h = rect.width / 2;
+                    const v = rect.height / 2;
+                    const x = e.clientX - rect.left - h;
+                    const y = e.clientY - rect.top - v;
+                    
+                    // Pull element slightly towards mouse
+                    elem.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+                });
+            }
+        });
 
-      <div class="iw-group reveal">
-        <div class="iw-head"><h3>Creative Explorations</h3><span>4 Projects</span></div>
-        <div class="iw-list">
-          <div class="iw-item"><span class="n">Apple Vision Pro</span><span class="t">Interface Concepts</span></div>
-          <div class="iw-item"><span class="n">Middle East Fuji</span><span class="t">Visual Exploration</span></div>
-          <div class="iw-item"><span class="n">TikTik Shop</span><span class="t">E-commerce Concept</span></div>
-          <div class="iw-item"><span class="n">Sketch Bhramha</span><span class="t">Creative Branding</span></div>
-        </div>
-      </div>
-
-      <div class="iw-group reveal">
-        <div class="iw-head"><h3>Additional Work</h3><span>6 Projects</span></div>
-        <div class="iw-list">
-          <div class="iw-item"><span class="n">Blooming Tales Cafe</span><span class="t">Brand Identity</span></div>
-          <div class="iw-item"><span class="n">Raga</span><span class="t">Restaurant Branding</span></div>
-          <div class="iw-item"><span class="n">BeOne Interiors</span><span class="t">Interior Brand</span></div>
-          <div class="iw-item"><span class="n">Imperial Alliance</span><span class="t">Corporate Identity</span></div>
-          <div class="iw-item"><span class="n">S&amp;M Wood Industries</span><span class="t">Manufacturing Brand</span></div>
-          <div class="iw-item"><span class="n">Al Bandar Cars</span><span class="t">Automotive Brand</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section id="contact">
-  <div class="wrap">
-    <div class="eyebrow reveal" style="justify-content:center;">Contact</div>
-    <h2 class="reveal">Let's design something that solves a real problem.</h2>
-    <p class="reveal">Open to full-time UI/UX and Product Designer roles, remote or onsite, across India and the UAE.</p>
-    <div class="contact-actions reveal">
-      <a href="mailto:hello@vysakhs.com" class="btn btn-primary magnetic">Email Me →</a>
-      <a href="https://behance.net/Vysakh_98" target="_blank" class="btn btn-ghost magnetic">View Behance</a>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
-    <span>© 2026 Vysakh S — Product Designer</span>
-    <span>Bengaluru, India</span>
-    <div style="display:flex;gap:18px;">
-      <a href="https://www.vysakhs.com" target="_blank">Website</a>
-      <a href="https://behance.net/Vysakh_98" target="_blank">Behance</a>
-      <a href="#contact">LinkedIn</a>
-    </div>
-  </div>
-</footer>
-
-<script>
-  // spotlight cursor
-  const spot = document.getElementById('spotlight');
-  document.addEventListener('mousemove', (e)=>{
-    spot.style.left = e.clientX + 'px';
-    spot.style.top = e.clientY + 'px';
-    spot.classList.add('active');
-  });
-  document.addEventListener('mouseleave', ()=> spot.classList.remove('active'));
-
-  // scroll reveal
-  const revealEls = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(entry=>{
-      if(entry.isIntersecting){
-        entry.target.classList.add('in');
-        io.unobserve(entry.target);
-      }
-    });
-  }, {threshold:0.15});
-  revealEls.forEach(el=> io.observe(el));
-
-  // magnetic buttons
-  document.querySelectorAll('.magnetic').forEach(btn=>{
-    btn.addEventListener('mousemove', (e)=>{
-      const r = btn.getBoundingClientRect();
-      const x = e.clientX - r.left - r.width/2;
-      const y = e.clientY - r.top - r.height/2;
-      btn.style.transform = `translate(${x*0.25}px, ${y*0.4}px)`;
-    });
-    btn.addEventListener('mouseleave', ()=> btn.style.transform = 'translate(0,0)');
-  });
-
-  // active nav link on scroll
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.navlinks a');
-  const navIO = new IntersectionObserver((entries)=>{
-    entries.forEach(entry=>{
-      const link = document.querySelector(`.navlinks a[href="#${entry.target.id}"]`);
-      if(!link) return;
-      if(entry.isIntersecting){
-        navLinks.forEach(l=>l.classList.remove('active'));
-        link.classList.add('active');
-      }
-    });
-  }, {rootMargin:'-45% 0px -50% 0px'});
-  sections.forEach(s=> navIO.observe(s));
-
-  // respect reduced motion
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    document.querySelectorAll('.reveal').forEach(el=> el.classList.add('in'));
-  }
-</script>
-
+        // 4. Spotlight effect for Bento Cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    </script>
 </body>
 </html>
